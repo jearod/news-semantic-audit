@@ -1,0 +1,55 @@
+{
+  "artifact": "data/interim/corpus_legitimo_base.parquet",
+  "sha256": "5f56079335d49128b5754387a0ee0755381364e1317961cd1d9669983fa2990a",
+  "size_bytes": 1156612,
+  "created_at_utc": "2026-12-28T21:02:43.411740+00:00",
+  "metadata": {
+    "hf_repo": "CloverSearch/cc-news-mutlilingual",
+    "hf_revision": null,
+    "data_files": [
+      "2021/es00.jsonl.gz",
+      "2021/es01.jsonl.gz",
+      "2021/es02.jsonl.gz",
+      "2021/es03.jsonl.gz"
+    ],
+    "rows_saved": 718,
+    "rows_scanned": 300001,
+    "domains_distribution": {
+      "pulzo.com": 120,
+      "elpais.com.co": 120,
+      "eluniversal.com.co": 120,
+      "confidencialcolombia.com": 120,
+      "vanguardia.com": 120,
+      "portafolio.co": 58,
+      "elcolombiano.com": 45,
+      "semana.com": 15
+    },
+    "domains_with_zero": [
+      "bluradio.com",
+      "cronicadelquindio.com",
+      "diariodelhuila.com",
+      "diariodelsur.com.co",
+      "elespectador.com",
+      "elmeridiano.co",
+      "elpilon.com.co",
+      "eltiempo.com",
+      "kienyke.com",
+      "lapatria.com",
+      "lasillavacia.com",
+      "noticiascaracol.com",
+      "noticiasrcn.com",
+      "razonpublica.com",
+      "rcnradio.com",
+      "valoraanalitik.com"
+    ],
+    "date_min": "2021-01-01",
+    "date_max": "2021-01-30",
+    "filters": {
+      "year_min": 2021,
+      "year_max": 2021,
+      "min_words": 250,
+      "max_words": 500,
+      "min_paragraphs": 3
+    }
+  }
+}

@@ -5,13 +5,17 @@ project:
 corpus:
   hf_repo: "CloverSearch/cc-news-mutlilingual"
   data_files:
-    - "2019/es.jsonl.gz"
-    - "2020/es.jsonl.gz"
-    - "2021/es.jsonl.gz"
-  max_per_domain: 200
+    - "2021/es00.jsonl.gz"
+    - "2021/es01.jsonl.gz"
+    - "2021/es02.jsonl.gz"
+    - "2021/es03.jsonl.gz"    
+  max_per_domain: 120
   min_words: 250
-  max_words: 1500
+  max_words: 500
   alteration_ratio: 0.50
+  max_scanned: 300000
+  year_min: 2021
+  year_max: 2021
 
 paths:
   domains_whitelist: "configs/domains_whitelist.txt"
