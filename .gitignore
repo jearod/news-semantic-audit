@@ -1,0 +1,17 @@
+# Entornos y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secretos
+.env
+
+# Datos pesados (conservar solo manifests y estructura)
+data/raw/*
+data/interim/*
+data/processed/*
+data/survey/*
+!data/**/.gitkeep
+!data/manifests/*

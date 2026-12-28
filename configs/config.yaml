@@ -1,0 +1,19 @@
+project:
+  name: news-semantic-audit
+  seed: 42
+
+corpus:
+  hf_repo: "CloverSearch/cc-news-mutlilingual"
+  data_files:
+    - "2019/es.jsonl.gz"
+    - "2020/es.jsonl.gz"
+    - "2021/es.jsonl.gz"
+  max_per_domain: 200
+  min_words: 250
+  max_words: 1500
+  alteration_ratio: 0.50
+
+paths:
+  domains_whitelist: "configs/domains_whitelist.txt"
+  base_corpus: "data/interim/corpus_legitimo_base.parquet"
+  manifests_dir: "data/manifests"

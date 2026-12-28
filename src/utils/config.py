@@ -1,0 +1,20 @@
+from pathlib import Path
+import random
+import yaml
+
+
+def load_config(config_path: str = "configs/config.yaml") -> dict:
+    path = Path(config_path)
+    if not path.exists():
+        raise FileNotFoundError(f"No se encontró el archivo de configuración: {path}")
+    with path.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    try:
+        import numpy as np
+        np.random.seed(seed)
+    except ImportError:
+        pass
