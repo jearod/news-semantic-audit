@@ -101,9 +101,40 @@ Crea un **archivo de texto plano** (no una carpeta) llamado `.env` en la raíz d
 
 ---
 
+## Fuente y carga de datos (CC-News Multilingual)
+
+El corpus base proviene del conjunto público **[`CloverSearch/cc-news-mutlilingual`](https://huggingface.co/datasets/CloverSearch/cc-news-mutlilingual)** alojado en Hugging Face *(nota: el identificador conserva el error tipográfico original `mutlilingual` del repositorio fuente)*.
+
+### Cómo se cargan los datos (sin descarga manual)
+
+El repositorio completo supera los 500 GB (noticias de 2016 a 2021 en decenas de idiomas). Por esta razón, **no es necesario clonar ni descargar el dataset manualmente**:
+
+1. **Lectura en *streaming*:** los scripts `src/data/01_explore_ccnews.py` y `src/data/02_build_base_corpus.py` se conectan directamente a Hugging Face y leen al vuelo únicamente los fragmentos de español de 2021 (`2021/es00.jsonl.gz` a `2021/es03.jsonl.gz`), descartando en memoria los artículos que no cumplen los criterios.
+2. **Filtrado sobre la marcha:** durante el *streaming* se aplican los filtros definidos en `configs/config.yaml` y `configs/domains_whitelist.txt` (dominios colombianos permitidos, año `2021`, rango de `250–360` palabras, tope `max_per_domain: 150` y límite de escaneo `max_scanned: 300000`).
+3. **Persistencia local:** el primer archivo que se escribe en disco es `data/interim/corpus_legitimo_base.parquet` al ejecutar `make corpus-base` (Paso 2).
+
+### Autenticación recomendada (`HF_TOKEN`)
+
+El dataset es de acceso público, por lo que puedes ejecutar los scripts sin iniciar sesión. Sin embargo, para evitar cortes por límite de peticiones (`HTTP 429 Too Many Requests`) durante el *streaming* de los archivos `.jsonl.gz`, se recomienda crear un token gratuito de lectura en [Hugging Face Settings → Access Tokens](https://huggingface.co/settings/tokens) y guardarlo en tu archivo `.env`:
+
+```env
+HF_TOKEN=hf_tu_token_de_lectura
+```
+
+### Comprobación rápida de acceso antes del Paso 1
+
+Si quieres verificar que tu entorno alcanza el archivo remoto de Hugging Face antes de lanzar `make explore`:
+
+```bash
+curl -I -L "[https://huggingface.co/datasets/CloverSearch/cc-news-mutlilingual/resolve/main/2021/es00.jsonl.gz](https://huggingface.co/datasets/CloverSearch/cc-news-mutlilingual/resolve/main/2021/es00.jsonl.gz)" | head -n 5
+```
+
+Una respuesta `HTTP/2 200` (o `302` seguido de `200`) confirma que el acceso en *streaming* está disponible.
+---
+
 ## Configuración del motor LLM (Ollama): Local vs. Google Colab
 
-> **Nota sobre el entorno de ejecución:** las pruebas y la generación del lote completo de 360 alteraciones de este proyecto se ejecutaron delegando únicamente el servidor **Ollama (`qwen2.5:7b`)** a una **GPU NVIDIA T4 en Google Colab desde VS Code** (reduciendo el tiempo total de ~8–11 horas en CPU a ~15–25 minutos), mientras los scripts, *checkpoints* y archivos `.parquet` se mantuvieron en local. **El uso de Google Colab no es obligatorio**: el *pipeline* funciona exactamente igual 100 % en local si dispones de GPU propia o toleras el tiempo de cómputo en CPU.
+> > **Nota sobre el entorno de ejecución:** las pruebas y la generación del lote completo de 360 alteraciones de este proyecto se ejecutaron delegando únicamente el servidor **Ollama (`qwen2.5:7b`)** a una **GPU NVIDIA T4 en Google Colab desde VS Code**, mientras los scripts, *checkpoints* y archivos `.parquet` se mantuvieron en local. Con este esquema, la generación completa tardó aproximadamente **6 horas y 30 minutos** (~65 segundos por artículo en promedio, incluyendo los ciclos de reintento automático del validador de longitud/factores y la latencia del túnel HTTP), evitando tiempos de ejecución considerablemente mayores en CPU local. **El uso de Google Colab no es obligatorio**: el *pipeline* funciona exactamente igual 100 % en local si dispones de GPU propia o toleras un mayor tiempo de cómputo en CPU.
 
 ### Opción A: Ejecución 100 % local
 
@@ -285,6 +316,31 @@ make alter-corpus
    - `word_count` máximo `<= 360` en ambas clases y media comparable entre legítimas y alteradas.
    - `Conflicto F6+F7 simultáneos: 0`.
    - El archivo `data/manifests/corpus_balanceado_50_50.manifest.json` registra el `sha256`, el `ollama_model_digest` exacto y la correlación máxima entre factores.
+
+---
+
+**Cómo comprobar que el corpus final está listo:**
+
+1. Verifica que existan los dos artefactos finales:
+   - `data/interim/corpus_balanceado_50_50.parquet`
+   - `data/manifests/corpus_balanceado_50_50.manifest.json`
+
+2. Ejecuta la auditoría completa de balance, longitud, párrafos, integridad de factores, comillas residuales en `F2`, estratificación por dominio y manifiesto SHA-256:
+
+   ```bash
+   make audit-corpus
+   # Equivalente sin make:
+   # .venv/bin/python -m src.data.audit_corpus
+   ```
+
+**Criterios de aceptación (valores de referencia obtenidos en `v0.2-alteracion-50`):**
+- **Balance de clases:** 721 filas (`label 0`: 361, `label 1`: 360).
+- **Extensión controlada:** máximo `<= 360` palabras en ambas clases y medias equivalentes (`304.5` vs. `302.5` palabras; medianas `305.0` vs. `304.0`).
+- **Estructura de párrafos:** `0` artículos alterados colapsados a un único párrafo.
+- **Integridad de factores:** frecuencia equilibrada en `inj_F1..inj_F8` (151–160 apariciones cada uno), `0` conflictos `F6 + F7` simultáneos y correlación máxima entre pares `< 0.30` (`0.2671`).
+- **Fidelidad de `F2`:** `>= 90 %` de artículos con `F2` (sin `F6`) libres de comillas o citas residuales (`94.8 %` logrado).
+- **Estratificación por dominio:** reparto 50/50 exacto en dominios pares y diferencia máxima de ±1 en dominios impares.
+- **Trazabilidad:** `data/manifests/corpus_balanceado_50_50.manifest.json` contiene `sha256`, `ollama_model`, parámetros de generación y estadísticas de verificación.
 
 ---
 
