@@ -1,8 +1,8 @@
 {
   "artifact": "data/interim/corpus_legitimo_base.parquet",
-  "sha256": "5f56079335d49128b5754387a0ee0755381364e1317961cd1d9669983fa2990a",
-  "size_bytes": 1156612,
-  "created_at_utc": "2026-12-28T21:02:43.411740+00:00",
+  "sha256": "6575611c813caff13eb29318241eed27fd6fdf770a179e2996e755f3c5ffee1a",
+  "size_bytes": 1013684,
+  "created_at_utc": "2026-12-28T21:49:30.046060+00:00",
   "metadata": {
     "hf_repo": "CloverSearch/cc-news-mutlilingual",
     "hf_revision": null,
@@ -12,17 +12,17 @@
       "2021/es02.jsonl.gz",
       "2021/es03.jsonl.gz"
     ],
-    "rows_saved": 718,
+    "rows_saved": 721,
     "rows_scanned": 300001,
     "domains_distribution": {
-      "pulzo.com": 120,
-      "elpais.com.co": 120,
-      "eluniversal.com.co": 120,
-      "confidencialcolombia.com": 120,
-      "vanguardia.com": 120,
-      "portafolio.co": 58,
-      "elcolombiano.com": 45,
-      "semana.com": 15
+      "pulzo.com": 150,
+      "elpais.com.co": 150,
+      "vanguardia.com": 150,
+      "eluniversal.com.co": 150,
+      "confidencialcolombia.com": 66,
+      "portafolio.co": 21,
+      "elcolombiano.com": 21,
+      "semana.com": 13
     },
     "domains_with_zero": [
       "bluradio.com",
@@ -48,7 +48,7 @@
       "year_min": 2021,
       "year_max": 2021,
       "min_words": 250,
-      "max_words": 500,
+      "max_words": 360,
       "min_paragraphs": 3
     }
   }

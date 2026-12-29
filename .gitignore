@@ -15,3 +15,7 @@ data/processed/*
 data/survey/*
 !data/**/.gitkeep
 !data/manifests/*
+
+# Otros
+/notebooks/
+Makefile

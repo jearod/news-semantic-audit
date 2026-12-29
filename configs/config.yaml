@@ -9,15 +9,29 @@ corpus:
     - "2021/es01.jsonl.gz"
     - "2021/es02.jsonl.gz"
     - "2021/es03.jsonl.gz"    
-  max_per_domain: 120
+  max_per_domain: 150
   min_words: 250
-  max_words: 500
+  max_words: 360
   alteration_ratio: 0.50
   max_scanned: 300000
   year_min: 2021
   year_max: 2021
 
+
+alteration:
+  ollama_host: "http://localhost:11434"
+  model: "qwen2.5:7b"
+  temperature: 0.4
+  top_p: 0.9
+  timeout_seconds: 180
+  max_retries: 5
+  min_factors_per_article: 3
+  max_factors_per_article: 4
+
 paths:
   domains_whitelist: "configs/domains_whitelist.txt"
+  alteration_prompts: "configs/alteration_prompts.yaml"
   base_corpus: "data/interim/corpus_legitimo_base.parquet"
+  alterations_checkpoint: "data/interim/alterations_checkpoint.jsonl"
+  balanced_corpus: "data/interim/corpus_balanceado_50_50.parquet"
   manifests_dir: "data/manifests"
