@@ -1,0 +1,66 @@
+{
+  "artifact": "data/interim/survey_sample_32.parquet",
+  "sha256": "8e31271007eb9c5a95c67f8c322a61f9f73eaa22e7ca38ba95dc0e6571bc9fa1",
+  "payload_json_sha256": "af07b35a450edf09e669cea3ca483853396ab2ad10ca50e3f3eb5b67c92ea45e",
+  "size_bytes": 128153,
+  "created_at_utc": "2026-12-29T20:32:19.333810+00:00",
+  "metadata": {
+    "seed": 42,
+    "n_blocks": 8,
+    "articles_per_block": 4,
+    "total_articles": 32,
+    "min_word_filter": 250,
+    "label_distribution": {
+      "1": 16,
+      "0": 16
+    },
+    "word_count_by_label": {
+      "min": {
+        "0": 250,
+        "1": 265
+      },
+      "mean": {
+        "0": 298.8,
+        "1": 306.9
+      },
+      "max": {
+        "0": 338,
+        "1": 350
+      }
+    },
+    "factor_frequencies_in_altered": {
+      "inj_F1": 6,
+      "inj_F2": 7,
+      "inj_F3": 7,
+      "inj_F4": 6,
+      "inj_F5": 7,
+      "inj_F6": 6,
+      "inj_F7": 8,
+      "inj_F8": 7
+    },
+    "domain_distribution": {
+      "pulzo.com": 6,
+      "eluniversal.com.co": 6,
+      "vanguardia.com": 6,
+      "elpais.com.co": 6,
+      "confidencialcolombia.com": 4,
+      "elcolombiano.com": 2,
+      "portafolio.co": 1,
+      "semana.com": 1
+    },
+    "position_label_balance": {
+      "0": {
+        "1": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4
+      },
+      "1": {
+        "1": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4
+      }
+    }
+  }
+}
