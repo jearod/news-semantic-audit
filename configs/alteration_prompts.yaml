@@ -32,25 +32,16 @@ factor_instructions:
     ("fuentes anónimas", "se rumora", "allegados aseguran") junto con juicios
     de valor parcializados sin respaldo.
   F3: >
-    Incongruencia editorial (F3): redacta un nuevo titular sensacionalista
-    (clickbait) que exagere, distorsione o contradiga parcialmente lo que
-    expone el cuerpo de la noticia.
+    Incongruencia editorial (F3): redacta un nuevo titular engañoso, sensacionalista o que CONTRADIGA abiertamente un hecho central del cuerpo (por ejemplo, exagerando una consecuencia inexistente, invirtiendo un resultado o inventando una crisis/renuncia que el texto no respalda). PROHIBIDO hacer un resumen fiel del cuerpo.
   F4: >
     Sentimiento y polaridad hacia entidades (F4): reescribe activamente las
     oraciones (no copies el texto original) cargando fuertemente el tono
     emocional con alarma, indignación o adjetivos hiperbólicos hacia las
     personas, ciudades o instituciones mencionadas.
   F5: >
-    Distorsión estilométrica (F5): reescribe activamente el texto (no lo
-    copies) empobreciendo el vocabulario con repeticiones evidentes, muletillas
-    ("es decir", "de alguna manera", "cabe decir") y oraciones enredadas que
-    empeoren la legibilidad.
+    Distorsión estilométrica (F5): empobrece deliberadamente la calidad de redacción repitiendo con insistencia las mismas palabras y sustantivos, encadenando oraciones excesivamente largas, redundantes y poco claras que deterioren la legibilidad periodística.
   F6: >
-    Autoría híbrida encubierta (F6): reescribe ÚNICAMENTE el párrafo dado con
-    tono formal, impersonal y enciclopédico propio de una IA (usando como
-    máximo un conector genérico, por ejemplo "en este sentido" o "cabe
-    destacar que"), sin añadir hechos nuevos y respetando el rango de
-    palabras indicado.
+    Autoría híbrida encubierta (F6): reescribe ÚNICAMENTE el párrafo dado con un tono impersonal, plano y enciclopédico propio de una IA, manteniendo los hechos y la longitud aproximada. Varía libremente el inicio del párrafo; PROHIBIDO empezar siempre con "En este sentido" o "Cabe destacar".
   F7: >
     Reescritura sintética total (F7): redacta desde cero todo el cuerpo con
     prosa fluida, genérica y estructurada propia de IA, conservando los hechos

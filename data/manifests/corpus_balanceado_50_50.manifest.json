@@ -1,0 +1,47 @@
+{
+  "artifact": "data/interim/corpus_balanceado_50_50.parquet",
+  "sha256": "f161609c54563c1b5e8db140cd9ab470354afd7e24dbc3d69c9a1642cabb5974",
+  "size_bytes": 1983866,
+  "created_at_utc": "2026-12-29T08:46:37.422187+00:00",
+  "metadata": {
+    "total_rows": 721,
+    "label_distribution": {
+      "0": 361,
+      "1": 360
+    },
+    "factors_per_altered_article": {
+      "3": 181,
+      "4": 179
+    },
+    "factor_frequencies_in_altered": {
+      "inj_F1": 159,
+      "inj_F2": 159,
+      "inj_F3": 160,
+      "inj_F4": 160,
+      "inj_F5": 159,
+      "inj_F6": 153,
+      "inj_F7": 151,
+      "inj_F8": 158
+    },
+    "max_abs_pairwise_corr_full_corpus": 0.2671,
+    "ollama_model": "qwen2.5:7b",
+    "ollama_model_digest": "Q4_K_M",
+    "temperature": 0.4,
+    "top_p": 0.9,
+    "seed": 42,
+    "word_count_stats_by_label": {
+      "min": {
+        "0": 250,
+        "1": 184
+      },
+      "mean": {
+        "0": 304.5,
+        "1": 302.5
+      },
+      "max": {
+        "0": 360,
+        "1": 360
+      }
+    }
+  }
+}

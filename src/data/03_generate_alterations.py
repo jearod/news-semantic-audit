@@ -179,7 +179,15 @@ def parse_json_response(raw_text: str, required_keys: list[str]) -> dict:
         raise ValueError("La respuesta JSON no es un objeto.")
     for key in required_keys:
         val = data.get(key)
-        if not isinstance(val, str) or len(val.strip()) < 10:
+        if key == "paragraphs":
+            if not isinstance(val, list) or len(val) < 3:
+                raise ValueError("La clave 'paragraphs' debe ser una lista de al menos 3 párrafos.")
+            clean_list = [re.sub(r"\s+", " ", str(p)).strip() for p in val if str(p).strip()]
+            if len(clean_list) < 3:
+                raise ValueError("Se requieren al menos 3 párrafos no vacíos en 'paragraphs'.")
+            data["paragraphs"] = clean_list
+            data["body"] = "\n\n".join(clean_list)
+        elif not isinstance(val, str) or len(val.strip()) < 10:
             raise ValueError(f"Clave '{key}' faltante o demasiado corta.")
     return data
 
@@ -209,7 +217,8 @@ def call_ollama_json(
         payload = {
             "model": model,
             "format": "json",
-            "stream": False,
+            "stream": True,
+            "keep_alive": "30m",
             "options": {
                 "seed": seed + attempt - 1,
                 "temperature": min(0.7, temperature + 0.08 * (attempt - 1)),
@@ -219,9 +228,16 @@ def call_ollama_json(
             "messages": messages,
         }
         try:
-            resp = requests.post(url, json=payload, timeout=timeout)
-            resp.raise_for_status()
-            content = resp.json()["message"]["content"]
+            with requests.post(url, json=payload, timeout=timeout, stream=True) as resp:
+                resp.raise_for_status()
+                chunks = []
+                for line in resp.iter_lines(decode_unicode=True):
+                    if not line:
+                        continue
+                    part = json.loads(line)
+                    chunks.append(part.get("message", {}).get("content", ""))
+                content = "".join(chunks)
+
             data = parse_json_response(content, required_keys)
             last_data = data
 
@@ -422,20 +438,24 @@ def alter_single_article(
         target_min = min(min_words, target_max - 30)
 
         active_rules = [instr[f] for f in ["F7", "F2", "F4", "F5"] if f in fset]
-        required_keys = ["body"]
+        required_keys = ["paragraphs"]
         if "F3" in fset:
             active_rules.append(instr["F3"])
             required_keys.append("title")
 
         rules_block = "\n".join(f"- {r.strip()}" for r in active_rules)
-        keys_desc = 'las claves "title" y "body"' if "F3" in fset else 'la clave "body"'
+        keys_desc = (
+            'las claves "title" (string) y "paragraphs" (lista de 4 a 5 párrafos)'
+            if "F3" in fset
+            else 'la clave "paragraphs" (lista de 4 a 5 párrafos)'
+        )
 
         user_prompt = (
             f"Transforma la siguiente noticia aplicando simultáneamente TODAS estas reglas:\n{rules_block}\n\n"
             f"REQUISITOS OBLIGATORIOS:\n"
-            f"1) Reescribe el texto completo (NO copies párrafos literales ni resumas listas o datos).\n"
-            f"2) Apunta a unas 300 palabras (estrictamente entre {target_min} y {target_max} palabras).\n"
-            f"3) Estructura el cuerpo en 3 a 5 párrafos separados por saltos de línea reales (no escribas los caracteres \\n).\n"
+            f"1) Reescribe el texto completo (NO copies párrafos literales ni resumas datos).\n"
+            f"2) Suma entre todos los párrafos unas 300 palabras (estrictamente entre {target_min} y {target_max}).\n"
+            f"3) Devuelve entre 4 y 5 párrafos bien distribuidos dentro de la lista JSON \"paragraphs\".\n"
             f"Devuelve exclusivamente un JSON con {keys_desc}.\n\n"
             f"TITULAR ORIGINAL: {rec['title']}\n"
             f"CUERPO ORIGINAL ({rec['original_word_count']} palabras):\n{rec['body']}"
@@ -444,21 +464,21 @@ def alter_single_article(
         def validate_body(data: dict) -> str | None:
             new_body = normalize_paragraphs(data["body"])
             wc = word_count(new_body)
+            if len(data.get("paragraphs", [])) < 3:
+                return "Debes entregar al menos 3 párrafos separados dentro de la lista 'paragraphs'."
             if wc > target_max:
                 return f"El cuerpo tiene {wc} palabras y el máximo estricto es {target_max}."
-            if wc < target_min - 25:
+            if wc < target_min - 15:
                 return (
                     f"El cuerpo tiene solo {wc} palabras (demasiado corto). "
-                    f"NO resumas ni omitas detalles: redacta alrededor de 300 palabras "
-                    f"(entre {target_min} y {target_max})."
+                    f"Amplía el desarrollo hasta unas 300 palabras (entre {target_min} y {target_max})."
                 )
             if text_similarity(rec["original_body"], new_body) > 0.82:
                 return "El cuerpo devuelto es casi idéntico al original. Debes reescribirlo aplicando las reglas."
             if "F2" in fset and re.search(r'[“”"‘’]|(?<!\w)\'|\'(?!\w)', new_body):
-                return (
-                    "Aplicaste F2 pero dejaste citas entre comillas (simples o dobles). "
-                    "Elimina TODAS las comillas, citas textuales y fuentes nombradas."
-                )
+                return "Aplicaste F2 pero dejaste citas entre comillas. Elimina TODAS las comillas y citas textuales."
+            if "F3" in fset and text_similarity(rec["original_title"], data.get("title", "")) > 0.75:
+                return "El titular alterado (F3) es demasiado parecido al original; hazlo claramente engañoso o contradictorio."
             return None
 
         out = call_ollama_json(
